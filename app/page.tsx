@@ -7,12 +7,14 @@ import { SidebarToggle } from "@/components/wishlist/sidebar-toggle";
 import { WishlistComposer } from "@/components/wishlist/wishlist-composer";
 import { WishlistList } from "@/components/wishlist/wishlist-list";
 import { Navbar } from "@/components/navbar";
+import { SessionProvider } from "@/components/session-provider";
 
 export default async function WishlistPage() {
   const items = await getWishlist();
 
   return (
     <SidebarProvider>
+      <SessionProvider />
       <AppSidebar items={items} />
       <SidebarToggle />
       <SidebarInset className="bg-white dark:bg-stone-950">

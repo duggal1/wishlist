@@ -10,7 +10,7 @@ export function SidebarToggle() {
       type="button"
       aria-label="Toggle menu"
       onClick={toggleSidebar}
-      className="fixed left-4 top-3.5 z-20 flex cursor-pointer items-center justify-center border-none bg-transparent p-0 text-neutral-900 transition-colors duration-150 after:absolute after:-inset-6 after:content-[''] dark:text-neutral-100"
+      className="fixed left-4 top-3.5 z-50 flex cursor-pointer items-center justify-center border-none bg-transparent p-0 text-neutral-900 transition-colors duration-150 after:absolute after:-inset-6 after:content-[''] dark:text-neutral-100"
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g opacity="0.65">

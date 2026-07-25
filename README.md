@@ -1,40 +1,34 @@
 # Wishlist
 
-An open-source AI wishlist that turns messy thoughts into organized, actionable goals.
+An open-source AI wishlist that turns messy thoughts into organized goals.
 
----
+<img width="1440" height="738" alt="demo" src="https://github.com/user-attachments/assets/22cf97c6-2b06-46c0-b560-9443b824eecf" />
 
 ## Features
 
-- AI-powered wishlist generation
-- Clean, structured goal organization
-- GitHub-Flavored Markdown rendering
-- Inline editing
-- Categories
-- Checklists
-- Dark mode
-- Next.js Server Actions
-- Upstash Redis
-- No authentication
-- Minimal, fast, and local-first
-
----
+* AI-powered wishlist generation
+* Clean goal organization
+* Markdown rendering
+* Inline editing
+* Categories
+* Checklists
+* Dark mode
+* Next.js Server Actions
+* Upstash Redis
+* No authentication
 
 ## Stack
 
-- Next.js
-- React
-- TypeScript
-- Server Actions
-- Upstash Redis
-- Google Gemini
-- Tailwind CSS
-- shadcn/ui
-- react-markdown
-- remark-gfm
-- next-themes
-
----
+* Next.js
+* React
+* TypeScript
+* Server Actions
+* Upstash Redis
+* Google Gemini
+* Tailwind CSS
+* shadcn/ui
+* react-markdown
+* remark-gfm
 
 ## Installation
 
@@ -47,9 +41,7 @@ bun add \
   remark-gfm
 ```
 
-`lucide-react` and the shadcn `sidebar`, `checkbox`, and `input-group` components are assumed to already exist in the project.
-
----
+`lucide-react` and the shadcn `sidebar`, `checkbox`, and `input-group` components are assumed to already be installed.
 
 ## Environment
 
@@ -59,11 +51,9 @@ UPSTASH_REDIS_REST_TOKEN=
 GEMINI_API_KEY=
 ```
 
----
+## Project structure
 
-## Project Structure
-
-```
+```text
 app/
 ├── layout.tsx
 └── page.tsx
@@ -87,52 +77,36 @@ lib/
 └── wishlist-markdown.ts
 ```
 
----
-
 ## How it works
 
-1. Write your thoughts naturally.
-2. Gemini organizes them into a clean wishlist.
-3. The wishlist is stored in Redis.
-4. Markdown is rendered directly in the UI.
-5. Edit, complete, or reorganize items at any time.
+1. Describe what you want.
+2. AI organizes your thoughts into a wishlist.
+3. The wishlist is saved to Redis.
+4. Markdown is rendered directly in the interface.
+5. Edit, complete, or reorganize items whenever you want.
 
-The AI organizes your ideas. It doesn't invent new ones.
+The AI organizes your ideas. It doesn't invent them.
 
----
+## Design
 
-## Design Principles
-
-- Minimal by default
-- Fast interactions
-- Local-first
-- Zero authentication
-- Markdown as the source of truth
-- Small surface area
-- Simple architecture
-- Clean typography
-- White-space over decoration
-
----
+* Minimal interface
+* Fast interactions
+* Local-first
+* Markdown as the source of truth
+* Clean typography
+* No unnecessary complexity
 
 ## Sidebar
 
-The sidebar uses the shadcn `SidebarProvider` and your custom SVG toggle.
+The sidebar uses shadcn's `SidebarProvider` with your custom SVG toggle.
 
-The original implementation positioned the toggle with a fixed `translateX(177px)` when the sidebar opened. That value depends on a specific layout, so this project keeps the toggle fixed while animating only the icon. The sidebar itself handles layout changes through CSS variables.
-
-If you prefer the button to move with the sidebar edge, its position can be driven by the sidebar width variable instead.
-
----
+The original toggle relied on a fixed translation value that only worked for one layout. This version keeps the button fixed while the sidebar manages layout through CSS variables. If you'd rather have the toggle move with the sidebar edge, you can position it using the sidebar width variable.
 
 ## Philosophy
 
-A wishlist shouldn't be a collection of random thoughts.
+A wishlist should help you think clearly.
 
-Write naturally.
+Write naturally. The AI organizes your ideas into a clean wishlist while preserving everything that matters.
 
-The AI organizes your ideas into a clean, structured wishlist while preserving every meaningful detail.
-
-Compression is allowed.
-
-Information loss is not.
+Compression is allowed. Information loss is not.
+<img width="1440" height="738" alt="demo" src="https://github.com/user-attachments/assets/a5dd37f0-bd75-4e6b-a141-cc409a44fec8" />

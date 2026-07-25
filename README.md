@@ -109,4 +109,3 @@ A wishlist should help you think clearly.
 Write naturally. The AI organizes your ideas into a clean wishlist while preserving everything that matters.
 
 Compression is allowed. Information loss is not.
-<img width="1440" height="738" alt="demo" src="https://github.com/user-attachments/assets/a5dd37f0-bd75-4e6b-a141-cc409a44fec8" />

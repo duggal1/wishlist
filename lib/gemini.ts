@@ -75,6 +75,7 @@ export async function generateWishlistMarkdown(
     input: createPrompt(input),
     generation_config: {
       temperature: 0.95,
+      thinking_level: "low",
     },
   });
 

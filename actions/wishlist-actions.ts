@@ -2,18 +2,28 @@
 
 import { revalidatePath } from "next/cache";
 import { redis } from "@/lib/redis";
+import { getSessionId } from "@/lib/session";
 import { generateWishlistMarkdown } from "@/lib/gemini";
 import { parseWishlistMarkdown } from "@/lib/wishlist-markdown";
 import type { WishlistItem } from "@/lib/types";
 
-const ITEM_KEY = (id: string) => `wishlist:item:${id}`;
-const ORDER_KEY = "wishlist:order";
+async function ITEM_KEY(id: string): Promise<string> {
+  const sessionId = await getSessionId();
+  return `wishlist:${sessionId}:item:${id}`;
+}
+
+async function ORDER_KEY(): Promise<string> {
+  const sessionId = await getSessionId();
+  return `wishlist:${sessionId}:order`;
+}
 
 export async function getWishlist(): Promise<WishlistItem[]> {
-  const ids = await redis.zrange<string[]>(ORDER_KEY, 0, -1);
+  const orderKey = await ORDER_KEY();
+  const ids = await redis.zrange<string[]>(orderKey, 0, -1);
   if (ids.length === 0) return [];
 
-  const items = await redis.mget<WishlistItem[]>(...ids.map(ITEM_KEY));
+  const itemKeys = await Promise.all(ids.map(ITEM_KEY));
+  const items = await redis.mget<WishlistItem[]>(...itemKeys);
   return items.filter((item): item is WishlistItem => item !== null);
 }
 
@@ -34,20 +44,20 @@ export async function generateFromText(input: string): Promise<{ error?: string 
 
   const now = Date.now();
   const pipeline = redis.pipeline();
+  const orderKey = await ORDER_KEY();
 
-  drafts.forEach((draft, i) => {
+  for (let i = 0; i < drafts.length; i++) {
+    const draft = drafts[i];
     const item: WishlistItem = {
       id: crypto.randomUUID(),
       text: draft.text,
       category: draft.category,
       done: false,
-      // sub-millisecond offset preserves the model's category/item order
-      // when sorted by score, without needing a separate order field
       createdAt: now + i * 0.001,
     };
-    pipeline.set(ITEM_KEY(item.id), item);
-    pipeline.zadd(ORDER_KEY, { score: item.createdAt, member: item.id });
-  });
+    pipeline.set(await ITEM_KEY(item.id), item);
+    pipeline.zadd(orderKey, { score: item.createdAt, member: item.id });
+  }
 
   await pipeline.exec();
   revalidatePath("/");
@@ -66,41 +76,44 @@ export async function addItem(text: string, category: string): Promise<void> {
     createdAt: Date.now(),
   };
 
-  await redis.set(ITEM_KEY(item.id), item);
-  await redis.zadd(ORDER_KEY, { score: item.createdAt, member: item.id });
+  await redis.set(await ITEM_KEY(item.id), item);
+  await redis.zadd(await ORDER_KEY(), { score: item.createdAt, member: item.id });
   revalidatePath("/");
 }
 
 export async function toggleItem(id: string): Promise<void> {
-  const item = await redis.get<WishlistItem>(ITEM_KEY(id));
+  const itemKey = await ITEM_KEY(id);
+  const item = await redis.get<WishlistItem>(itemKey);
   if (!item) return;
-  await redis.set(ITEM_KEY(id), { ...item, done: !item.done });
+  await redis.set(itemKey, { ...item, done: !item.done });
   revalidatePath("/");
 }
 
 export async function editItem(id: string, text: string): Promise<void> {
   const trimmed = text.trim();
   if (!trimmed) return;
-  const item = await redis.get<WishlistItem>(ITEM_KEY(id));
+  const itemKey = await ITEM_KEY(id);
+  const item = await redis.get<WishlistItem>(itemKey);
   if (!item) return;
-  await redis.set(ITEM_KEY(id), { ...item, text: trimmed });
+  await redis.set(itemKey, { ...item, text: trimmed });
   revalidatePath("/");
 }
 
 export async function deleteItem(id: string): Promise<void> {
-  await redis.del(ITEM_KEY(id));
-  await redis.zrem(ORDER_KEY, id);
+  const [itemKey, orderKey] = await Promise.all([ITEM_KEY(id), ORDER_KEY()]);
+  await redis.del(itemKey);
+  await redis.zrem(orderKey, id);
   revalidatePath("/");
 }
 
 export async function clearWishlist(): Promise<void> {
-  // deliberately not redis.flushdb() — this Redis instance may hold other
-  // data (Spade's caches, rate limits, whatever else). Only touch our keys.
-  const ids = await redis.zrange<string[]>(ORDER_KEY, 0, -1);
+  const orderKey = await ORDER_KEY();
+  const ids = await redis.zrange<string[]>(orderKey, 0, -1);
   if (ids.length > 0) {
     const pipeline = redis.pipeline();
-    ids.forEach((id) => pipeline.del(ITEM_KEY(id)));
-    pipeline.del(ORDER_KEY);
+    const itemKeys = await Promise.all(ids.map(ITEM_KEY));
+    itemKeys.forEach((key) => pipeline.del(key));
+    pipeline.del(orderKey);
     await pipeline.exec();
   }
   revalidatePath("/");
